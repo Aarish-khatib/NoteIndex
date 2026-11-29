@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.python-version
+.env
+.env.*
+!.env.example
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.tmp
+# Local state and generated output
+*.log
+
+# project artifacts
+notes.db
+notes.db-wal
+notes.db-shm
+notes.html
+*.db
+*.db-wal
+*.db-shm
+# worker scratch
+_scratch/
