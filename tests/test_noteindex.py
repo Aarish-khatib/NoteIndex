@@ -136,6 +136,31 @@ class TestNoteIndex(unittest.TestCase):
         stats = self._stats()
         self.assertIn("Documents: 2", stats.stdout)
 
+    def test_filtered_reindex_preserves_other_types_and_prunes_deleted_matches(self):
+        keep = self.tmp / "script.py"
+        deleted = self.tmp / "old.md"
+        keep.write_text("standalonewidget", encoding="utf-8")
+        deleted.write_text("obsoletewidget", encoding="utf-8")
+        self.assertEqual(self._index(self.tmp).returncode, 0)
+        deleted.unlink()
+
+        result = self._index(self.tmp, ext=["md"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 removed", result.stdout)
+        self.assertIn("script.py", self._search("standalonewidget").stdout)
+        self.assertNotIn("old.md", self._search("obsoletewidget").stdout)
+
+    def test_missing_root_leaves_index_unchanged(self):
+        root = self.tmp / "unmounted"
+        root.mkdir()
+        (root / "note.md").write_text("retainedwidget", encoding="utf-8")
+        self.assertEqual(self._index(root).returncode, 0)
+        root.rename(self.tmp / "moved")
+        result = self._index(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unmounted", result.stderr)
+        self.assertIn("note.md", self._search("retainedwidget").stdout)
+
     def test_search_all_vs_any(self):
         (self.tmp / "x.md").write_text("alpha beta gamma", encoding="utf-8")
         (self.tmp / "y.md").write_text("alpha delta", encoding="utf-8")
