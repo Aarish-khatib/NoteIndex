@@ -23,7 +23,9 @@ python noteindex.py index C:\Projects
 Default extensions include Markdown, text, reStructuredText, Python, JS/TS/JSX,
 Luau, Lua, JSON, YAML, TOML, INI, HTML/CSS/SCSS, CSV, SQL, XML, PowerShell,
 shell, batch, and Rojo XML (`.rbxmx`, `.rbxlx`). Files over 2 MB are skipped
-(`--max-mb` to change).
+(`--max-mb` to change). A filtered re-index only refreshes or removes entries
+matching the selected file extensions. If a requested path is unavailable,
+the command exits before changing the index.
 
 ## Search
 

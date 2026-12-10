@@ -139,8 +139,11 @@ def read_text(path: Path) -> str:
 def command_index(args: argparse.Namespace) -> int:
     started = time.perf_counter()
     db_path = Path(args.db).expanduser().resolve()
-    conn, has_fts = connect(db_path)
     roots = [Path(value).expanduser().resolve() for value in (args.paths or ["."])]
+    for root in roots:
+        if not (root.is_file() or root.is_dir()):
+            raise SystemExit(f"error: index path is unavailable: {root}")
+    conn, has_fts = connect(db_path)
     exts = normalize_exts(args.ext)
     max_bytes = int(args.max_mb * 1024 * 1024)
 
@@ -184,6 +187,8 @@ def command_index(args: argparse.Namespace) -> int:
         if key in seen:
             continue
         path = Path(key)
+        if path.suffix.lower().lstrip(".") not in exts:
+            continue
         if not any(_is_under(path, root) for root in roots):
             continue
         conn.execute("DELETE FROM docs WHERE path = ?", (key,))
